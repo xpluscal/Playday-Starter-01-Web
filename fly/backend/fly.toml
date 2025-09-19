@@ -1,0 +1,36 @@
+# fly.toml app configuration file generated for playday-convex-backend on 2025-08-18T14:53:32+10:00
+#
+# See https://fly.io/docs/reference/configuration/ for information about how to use this file.
+#
+
+app = 'playday-convex-backend'
+primary_region = 'syd'
+
+[build]
+  image = 'ghcr.io/get-convex/convex-backend:33cef775a8a6228cbacee4a09ac2c4073d62ed13'
+
+[env]
+  TMPDIR = '/convex/data/tmp'
+
+[[mounts]]
+  source = 'convex_data'
+  destination = '/convex/data'
+
+[http_service]
+  internal_port = 3210
+  force_https = true
+  auto_stop_machines = 'stop'
+  auto_start_machines = true
+  min_machines_running = 1
+  processes = ['app']
+
+  [[http_service.checks]]
+    interval = '5s'
+    timeout = '30s'
+    grace_period = '5s'
+    method = 'GET'
+    path = '/version'
+    protocol = 'http'
+
+[[vm]]
+  size = 'shared-cpu-4x'
